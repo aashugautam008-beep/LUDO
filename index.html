@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Wooden Ludo" />
+<meta name="theme-color" content="#F5F4EF" />
+<title>Wooden Ludo — Scandinavian Wooden Tabletop PWA</title>
+<style>
+  :root {
+    --desk-oak-1: #967758;
+    --desk-oak-2: #8A6C4E;
+    --desk-oak-3: #7C5E42;
+    --board-bg: #F5F4EF;
+    --board-edge-1: #E2E0D8;
+    --board-edge-2: #D1CEC4;
+    --ink: #2B2723;
+    --ink-muted: #6C635A;
+    --track-stroke: #2E2D2B;
+
+    /* Exact 4 Scandinavian Theme Colors */
+    --red-yard: #DA6261;
+    --red-dark: #BA4A49;
+    --red-body: #9E3837;
+    --red-soft: #F2D2D1;
+
+    --teal-yard: #86B6B0;
+    --teal-dark: #659690;
+    --teal-body: #3E726B;
+    --teal-soft: #D9EAE8;
+
+    --ochre-yard: #D7AE74;
+    --ochre-dark: #B88F56;
+    --ochre-body: #B3864B;
+    --ochre-soft: #F1E3CE;
+
+    --grey-yard: #95928C;
+    --grey-dark: #74716C;
+    --grey-body: #53504C;
+    --grey-soft: #E0DFDC;
+
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Rounded', 'Plus Jakarta Sans', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    color: var(--ink);
+    font-family: var(--font);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    /* Warm Honey-Oak Wood-Plank Floor Backdrop */
+    background-color: var(--desk-oak-2);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 118px,
+        rgba(46, 31, 18, 0.34) 118px,
+        rgba(46, 31, 18, 0.34) 120px,
+        rgba(255, 232, 200, 0.09) 120px,
+        rgba(255, 232, 200, 0.09) 122px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(150, 119, 88, 0.32) 0px,
+        rgba(138, 108, 78, 0.28) 60px,
+        rgba(124, 94, 66, 0.35) 120px,
+        rgba(146, 114, 83, 0.26) 180px,
+        rgba(118, 88, 60, 0.34) 240px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 236, 210, 0.03) 0px,
+        rgba(45, 30, 16, 0.04) 2px,
+        transparent 6px,
+        rgba(255, 236, 210, 0.025) 14px,
+        rgba(45, 30, 16, 0.03) 22px
+      );
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 22% 14%, rgba(255, 245, 228, 0.22) 0%, rgba(255, 245, 228, 0) 48%),
+      radial-gradient(circle at 50% 50%, transparent 46%, rgba(36, 24, 13, 0.38) 100%);
+    z-index: 0;
+  }
+
+  /* Native-Style Launch Splash Screen */
+  #splashScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: radial-gradient(circle at 30% 20%, #FAF9F5 0%, #EFECE4 60%, #E2DDD2 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  #splashScreen.fade-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-icon {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+    box-shadow: 0 18px 36px rgba(42, 32, 20, 0.2), 0 2px 6px rgba(42, 32, 20, 0.08);
+    transform: scale(0.94);
+    animation: splashPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes splashPop { to { transform: scale(1); } }
+  .splash-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+  }
+  .splash-bar {
+    width: 120px;
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(43, 39, 35, 0.12);
+    overflow: hidden;
+  }
+  .splash-bar::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 45%;
+    border-radius: 99px;
+    background: var(--grey-dark);
+    animation: splashLoad 0.85s ease-in-out forwards;
+  }
+  @keyframes splashLoad {
+    0% { transform: translateX(-10%); width: 20%; }
+    100% { transform: translateX(0%); width: 100%; }
+  }
+
+  /* Minimalist Top Header */
+  .topbar {
+    position: relative;
+    z-index: 30;
+    width: 100%;
+    max-width: clamp(320px, 96vw, 570px);
+    padding: 6px 10px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+    background: rgba(245, 244, 239, 0.94);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    padding: 4px 11px 4px 5px;
+    box-shadow: 0 4px 14px rgba(32, 22, 12, 0.18);
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.1;
+  }
+  .brand-title {
+    font-weight: 800;
+    font-size: clamp(0.76rem, 2.2vw, 0.88rem);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .brand-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: clamp(0.61rem, 1.8vw, 0.69rem);
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--grey-yard);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .install-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 31px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #2B2723;
+    color: #F5F4EF;
+    font-size: 0.68rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(32, 22, 12, 0.26);
+    transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+  .install-pill:active { transform: scale(0.94); }
+  .install-pill svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .install-pill.installed {
+    background: var(--teal-soft);
+    color: var(--teal-body);
+    border-color: var(--teal-yard);
+    box-shadow: 0 2px 8px rgba(32, 22, 12, 0.12);
+  }
+
+  .icon-btn {
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    background: rgba(245, 244, 239, 0.94);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(32, 22, 12, 0.16);
+    transition: transform 0.12s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+
+  /* 3-Row Stacked Arena */
+  .arena {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: clamp(304px, min(93vw, calc(100dvh - 224px)), 550px);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 2px 0;
+  }
+
+  .dice-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .dice-bar.top { margin-bottom: clamp(5px, 1.2vh, 10px); }
+  .dice-bar.bottom { margin-top: clamp(5px, 1.2vh, 10px); }
+
+  /* Corner-Aligned Warm Frosted Dice Pods */
+  .dice-pod {
+    position: relative;
+    width: 47.5%;
+    height: clamp(56px, 8.2vh, 68px);
+    background: rgba(245, 244, 239, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255, 255, 255, 0.65);
+    border-radius: 16px;
+    padding: 5px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    box-shadow: 0 8px 20px rgba(32, 22, 12, 0.24), 0 1px 2px rgba(32, 22, 12, 0.12);
+    transition: border-color 0.24s ease, box-shadow 0.24s ease, opacity 0.24s ease;
+  }
+  .dice-pod.right { flex-direction: row-reverse; }
+
+  .dice-pod::after {
+    content: '';
+    position: absolute;
+    left: 26%;
+    width: 11px;
+    height: 11px;
+    background: rgba(245, 244, 239, 0.95);
+    transform: translateX(-50%) rotate(45deg);
+    z-index: 1;
+    border: 1.5px solid transparent;
+    transition: border-color 0.24s ease;
+  }
+  .dice-pod.right::after { left: 74%; }
+  .dice-pod.top::after {
+    bottom: -6.5px;
+    border-right-color: rgba(255, 255, 255, 0.55);
+    border-bottom-color: rgba(255, 255, 255, 0.55);
+  }
+  .dice-pod.bottom::after {
+    top: -6.5px;
+    border-left-color: rgba(255, 255, 255, 0.55);
+    border-top-color: rgba(255, 255, 255, 0.55);
+  }
+
+  .dice-pod.inactive { opacity: 0.42; filter: grayscale(0.4); }
+  .dice-pod.active {
+    border-color: var(--p-yard);
+    background: #FAF9F5;
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--p-yard) 34%, transparent),
+      0 10px 24px rgba(32, 22, 12, 0.3);
+  }
+  .dice-pod.active.top::after {
+    border-right-color: var(--p-yard);
+    border-bottom-color: var(--p-yard);
+    background: #FAF9F5;
+  }
+  .dice-pod.active.bottom::after {
+    border-left-color: var(--p-yard);
+    border-top-color: var(--p-yard);
+    background: #FAF9F5;
+  }
+
+  .pod-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+    z-index: 2;
+  }
+  .dice-pod.right .pod-meta { flex-direction: row-reverse; text-align: right; }
+
+  .pod-avatar {
+    width: clamp(30px, 4.6vw, 35px);
+    height: clamp(30px, 4.6vw, 35px);
+    border-radius: 50%;
+    background: var(--p-soft);
+    border: 1.5px solid var(--p-yard);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .pod-avatar svg { width: 80%; height: 84%; transform: translateY(6%); }
+
+  .pod-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .dice-pod.right .pod-text { align-items: flex-end; }
+
+  .pod-name {
+    font-weight: 800;
+    font-size: clamp(0.68rem, 2.2vw, 0.77rem);
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pod-hint {
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--p-dark);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .home-dots { display: flex; align-items: center; gap: 4px; }
+  .home-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--p-yard);
+    background: transparent;
+    transition: background 0.25s ease;
+  }
+  .home-dot.filled { background: var(--p-yard); }
+
+  /* Studio Die Tray */
+  .die-tray {
+    width: clamp(46px, 6.6vh, 52px);
+    height: clamp(46px, 6.6vh, 52px);
+    border-radius: 13px;
+    background: radial-gradient(circle at 46% 42%, #ECEEEF 0%, #D9DCE0 100%);
+    box-shadow:
+      inset 0 2px 5px rgba(32, 36, 42, 0.16),
+      inset 0 -1px 1.5px rgba(255, 255, 255, 0.94),
+      0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 4;
+    position: relative;
+  }
+
+  .die-shadow {
+    position: absolute;
+    bottom: 5px;
+    width: 31px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(24, 28, 34, 0.42) 0%, rgba(24, 28, 34, 0) 76%);
+    filter: blur(2px);
+    pointer-events: none;
+  }
+  .die-tray.rolling .die-shadow {
+    animation: dieShadowBounce 0.78s cubic-bezier(0.22, 0.8, 0.32, 1) forwards;
+  }
+  @keyframes dieShadowBounce {
+    0%   { transform: scale(1); opacity: 0.92; }
+    24%  { transform: scale(1.52); opacity: 0.2; }
+    52%  { transform: scale(0.95); opacity: 0.96; }
+    68%  { transform: scale(1.24); opacity: 0.45; }
+    82%  { transform: scale(0.98); opacity: 0.96; }
+    92%  { transform: scale(1.07); opacity: 0.76; }
+    100% { transform: scale(1); opacity: 0.92; }
+  }
+
+  .die-trigger {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    perspective: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.14s ease;
+  }
+  .die-trigger:disabled { cursor: default; }
+  .die-trigger:not(:disabled):active { transform: scale(0.93); }
+  .die-trigger.pulse-ready::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 14px;
+    border: 2px solid var(--p-yard);
+    opacity: 0.72;
+    animation: dieReady 1.05s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes dieReady {
+    from { transform: scale(0.96); opacity: 0.42; }
+    to   { transform: scale(1.05); opacity: 1; }
+  }
+
+  /* Gap-Free 3D Physical Cube: Acrylic (Default), Rice-Grain Porcelain, Wood */
+  .die-cube {
+    --sz: 34px;
+    --hs: 17px;
+    --core-sz: 32px;
+    --core-hs: 16px;
+    width: var(--sz);
+    height: var(--sz);
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(-14deg) rotateY(16deg) rotateZ(-1deg);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .die-cube.rolling {
+    animation: dieTumble 0.78s cubic-bezier(0.22, 0.8, 0.32, 1) forwards;
+  }
+  @keyframes dieTumble {
+    0%   { transform: translateY(0) scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+    24%  { transform: translateY(-23px) scale(1.18) rotateX(260deg) rotateY(210deg) rotateZ(82deg); }
+    52%  { transform: translateY(0) scale(0.98) rotateX(495deg) rotateY(375deg) rotateZ(155deg); }
+    68%  { transform: translateY(-8px) scale(1.07) rotateX(615deg) rotateY(465deg) rotateZ(205deg); }
+    82%  { transform: translateY(0) scale(0.99) rotateX(705deg) rotateY(525deg) rotateZ(242deg); }
+    92%  { transform: translateY(-2.5px) scale(1.02) rotateX(calc(var(--rx) + 360deg)) rotateY(calc(var(--ry) + 360deg)) rotateZ(calc(var(--rz) + 360deg)); }
+    100% { transform: translateY(0) scale(1) rotateX(calc(var(--rx) + 360deg)) rotateY(calc(var(--ry) + 360deg)) rotateZ(calc(var(--rz) + 360deg)); }
+  }
+
+  .die-core {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    width: var(--core-sz);
+    height: var(--core-sz);
+    border-radius: 20%;
+    pointer-events: none;
+  }
+  .die-cube.acrylic .die-core { background: #E4E7EC; }
+  .die-cube.rice .die-core { background: #DFE0DD; }
+  .die-cube.wood .die-core { background: #C8AD87; }
+  .die-core.c-xy { transform: translateZ(0px); }
+  .die-core.c-xz { transform: rotateX(90deg) translateZ(0px); }
+  .die-core.c-yz { transform: rotateY(90deg) translateZ(0px); }
+  .die-core.c-f1 { transform: translateZ(calc(var(--core-hs) - 0.5px)); }
+  .die-core.c-f6 { transform: rotateY(180deg) translateZ(calc(var(--core-hs) - 0.5px)); }
+  .die-core.c-f2 { transform: rotateY(90deg) translateZ(calc(var(--core-hs) - 0.5px)); }
+  .die-core.c-f3 { transform: rotateY(-90deg) translateZ(calc(var(--core-hs) - 0.5px)); }
+  .die-core.c-f4 { transform: rotateX(90deg) translateZ(calc(var(--core-hs) - 0.5px)); }
+  .die-core.c-f5 { transform: rotateX(-90deg) translateZ(calc(var(--core-hs) - 0.5px)); }
+
+  .die-face {
+    position: absolute;
+    width: var(--sz);
+    height: var(--sz);
+    border-radius: 22%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  /* NEW DEFAULT: Glossy White Acrylic / Resin Faces with Studio Specular Sheen */
+  .die-cube.acrylic .die-face {
+    background:
+      radial-gradient(circle at 24% 18%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.96) 24%, rgba(238, 240, 244, 0.98) 62%, #D4D8DF 100%);
+    border: 0.75px solid rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 1.6px 1.6px 2.4px rgba(255, 255, 255, 1),
+      inset -1.6px -1.8px 3px rgba(118, 126, 138, 0.34),
+      0 0 0 0.45px rgba(145, 152, 162, 0.45);
+  }
+  .die-cube.acrylic .die-face::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    border-radius: 20%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 62%);
+    pointer-events: none;
+  }
+
+  /* Optional Porcelain Rice-Grain Faces */
+  .die-cube.rice .die-face {
+    background: radial-gradient(circle at 26% 22%, #FCFBFA 0%, #F4F2EE 30%, #ECE9E3 68%, #D9D4CC 100%);
+    border: 0.75px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 1.2px 1.2px 2.2px rgba(255, 255, 255, 0.96),
+      inset -1.4px -1.6px 2.8px rgba(138, 140, 136, 0.36),
+      0 0 0 0.4px rgba(165, 166, 162, 0.42);
+  }
+
+  /* Optional Natural Birchwood Faces */
+  .die-cube.wood .die-face {
+    background:
+      repeating-linear-gradient(12deg, rgba(160, 122, 76, 0.08) 0px, rgba(160, 122, 76, 0.08) 1px, transparent 2px, transparent 5px),
+      radial-gradient(circle at 26% 22%, #EFE0C6 0%, #E5D2B4 38%, #DEC7A5 70%, #CEB38D 100%);
+    border: 0.75px solid rgba(255, 245, 228, 0.72);
+    box-shadow:
+      inset 1.2px 1.2px 2px rgba(255, 248, 236, 0.75),
+      inset -1.4px -1.6px 2.8px rgba(124, 92, 54, 0.36),
+      0 0 0 0.4px rgba(138, 108, 72, 0.42);
+  }
+
+  .die-face svg { width: 100%; height: 100%; display: block; position: relative; z-index: 1; }
+  .die-face.f1 { transform: translateZ(var(--hs)); }
+  .die-face.f2 { transform: rotateY(90deg) translateZ(var(--hs)); filter: brightness(0.95); }
+  .die-face.f3 { transform: rotateY(-90deg) translateZ(var(--hs)); filter: brightness(1.01); }
+  .die-face.f4 { transform: rotateX(90deg) translateZ(var(--hs)); filter: brightness(1.04); }
+  .die-face.f5 { transform: rotateX(-90deg) translateZ(var(--hs)); filter: brightness(0.89); }
+  .die-face.f6 { transform: rotateY(180deg) translateZ(var(--hs)); filter: brightness(0.94); }
+
+  .inactive-die-placeholder {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    border: 1.5px dashed rgba(43, 39, 35, 0.22);
+    background: rgba(245, 244, 239, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+  }
+
+  /* Thick Matte Off-White Painted Wooden 15x15 Square Board */
+  .board-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    background: var(--board-bg);
+    padding: clamp(6px, 1.4vw, 10px);
+    border-top: 1.5px solid #FFFFFF;
+    border-left: 1.5px solid #FFFFFF;
+    border-right: 1.5px solid var(--board-edge-1);
+    border-bottom: 1.5px solid var(--board-edge-2);
+    box-shadow:
+      0 6px 0 -1px var(--board-edge-1),
+      0 8px 0 -1px var(--board-edge-2),
+      0 20px 50px rgba(32, 22, 12, 0.42),
+      0 4px 14px rgba(32, 22, 12, 0.2),
+      inset 0 2px 4px rgba(255, 255, 255, 0.85);
+  }
+  .board-frame.bump {
+    animation: boardBump 0.26s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes boardBump {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    25% { transform: translate3d(-2px, 1px, 0); }
+    50% { transform: translate3d(2px, -1px, 0); }
+    75% { transform: translate3d(-1px, 1px, 0); }
+  }
+
+  .board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: visible;
+  }
+  .board-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .pakka-toast {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.86);
+    background: rgba(250, 249, 245, 0.98);
+    border: 1.5px solid #C9BFA9;
+    color: var(--ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: clamp(0.7rem, 2.2vw, 0.78rem);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    box-shadow: 0 10px 26px rgba(32, 22, 12, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 450;
+    white-space: nowrap;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .pakka-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .targets-layer, .fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .targets-layer { z-index: 8; }
+  .fx-layer { z-index: 25; }
+
+  .dest-hit {
+    position: absolute;
+    width: 6.4%;
+    height: 6.4%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: pointer;
+    border: 2px dashed var(--p-yard);
+    background: color-mix(in srgb, var(--p-yard) 22%, transparent);
+    animation: targetPulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes targetPulse {
+    from { transform: translate(-50%, -50%) scale(0.82); opacity: 0.55; }
+    to   { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+  }
+
+  .burst-ring {
+    position: absolute;
+    width: 6.8%;
+    height: 6.8%;
+    border-radius: 50%;
+    border: 3px solid var(--red-yard);
+    transform: translate(-50%, -50%) scale(0.4);
+    animation: burstRing 0.5s ease-out forwards;
+  }
+  @keyframes burstRing {
+    0% { opacity: 0.92; transform: translate(-50%, -50%) scale(0.5); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); border-width: 1px; }
+  }
+
+  /* Minimalist Scandinavian Wooden Peg-Doll Pawns */
+  .tokens-layer { position: absolute; inset: 0; z-index: 15; }
+  .pawn {
+    position: absolute;
+    width: 7.2%;
+    height: 9.4%;
+    transform: translate(-50%, -78%);
+    transition: left 0.16s cubic-bezier(0.25, 0.85, 0.3, 1), top 0.16s cubic-bezier(0.25, 0.85, 0.3, 1);
+    cursor: default;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: auto;
+  }
+  .pawn.returning {
+    transition: left 0.42s cubic-bezier(0.35, 0, 0.25, 1), top 0.42s cubic-bezier(0.35, 0, 0.25, 1);
+    z-index: 400 !important;
+  }
+  .pawn-shadow {
+    position: absolute;
+    bottom: 6%;
+    left: 55%;
+    width: 72%;
+    height: 22%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(35, 25, 16, 0.34) 0%, rgba(35, 25, 16, 0) 76%);
+    transform: translateX(-50%) rotate(-12deg);
+    pointer-events: none;
+  }
+  .pawn-fig {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: 50% 90%;
+    transition: transform 0.14s ease;
+  }
+  .pawn-fig svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(1px 2px 2px rgba(40, 28, 18, 0.18));
+  }
+  .pawn.hopping .pawn-fig { animation: pawnHop 0.16s ease-out; }
+  .pawn.hopping .pawn-shadow { animation: shadowHop 0.16s ease-out; }
+  @keyframes pawnHop {
+    0%   { transform: translateY(0) scale(1); }
+    45%  { transform: translateY(-28%) scale(1.06, 0.96); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes shadowHop {
+    0%   { transform: translateX(-50%) scale(1); opacity: 1; }
+    45%  { transform: translateX(-50%) scale(1.3); opacity: 0.4; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  }
+  .pawn.on-pakka::after {
+    content: '';
+    position: absolute;
+    bottom: 4%;
+    left: 50%;
+    width: 78%;
+    height: 24%;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.72);
+    pointer-events: none;
+  }
+  .pawn.movable { cursor: pointer; }
+  .pawn.movable .pawn-fig { animation: movableBob 0.92s ease-in-out infinite alternate; }
+  .pawn.movable::before {
+    content: '';
+    position: absolute;
+    bottom: 2%;
+    left: 50%;
+    width: 84%;
+    height: 28%;
+    border-radius: 50%;
+    border: 2.4px solid var(--p-yard);
+    transform: translateX(-50%);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--p-yard) 78%, transparent), inset 0 0 4px rgba(255, 255, 255, 0.9);
+    animation: haloRing 0.92s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes movableBob {
+    from { transform: translateY(0) scale(1); }
+    to   { transform: translateY(-10%) scale(1.06); }
+  }
+  @keyframes haloRing {
+    from { transform: translateX(-50%) scale(0.92); opacity: 0.65; }
+    to   { transform: translateX(-50%) scale(1.18); opacity: 1; }
+  }
+
+  /* Bottom Legend (4 Colored Dots — ZERO Stars) + Dismissible Install Banner */
+  .bottom-area {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    max-width: clamp(320px, 95vw, 560px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0 10px 6px;
+    flex-shrink: 0;
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(245, 244, 239, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    font-size: clamp(0.6rem, 2vw, 0.68rem);
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 0 4px 12px rgba(32, 22, 12, 0.16);
+  }
+  .legend-dots { display: inline-flex; align-items: center; gap: 3px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  .install-banner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px 6px 10px;
+    border-radius: 14px;
+    background: rgba(245, 244, 239, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 6px 18px rgba(32, 22, 12, 0.22);
+  }
+  .install-banner.hidden { display: none; }
+  .ib-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ib-icon { width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; }
+  .ib-text { font-size: 0.72rem; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .ib-btn {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: none;
+    background: #2B2723;
+    color: #F5F4EF;
+    font-size: 0.68rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .ib-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(43, 39, 35, 0.08);
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Frosted Glass Modals / Bottom Sheets */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(32, 22, 12, 0.44);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 500;
+    transition: opacity 0.2s ease;
+  }
+  .modal-backdrop.hidden { opacity: 0; pointer-events: none; }
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    background: rgba(250, 249, 245, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(32, 22, 12, 0.34);
+    color: var(--ink);
+  }
+  .modal h2 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 800; }
+  .modal p.sub { margin: 0 0 12px; font-size: 0.78rem; color: var(--ink-muted); }
+
+  .install-hero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #EFECE5;
+  }
+  .install-hero img {
+    width: 62px;
+    height: 62px;
+    border-radius: 15px;
+    box-shadow: 0 6px 16px rgba(32, 22, 12, 0.16);
+    flex-shrink: 0;
+  }
+  .install-hero-meta h3 { margin: 0 0 3px; font-size: 1rem; font-weight: 800; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .mini-badge {
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--ink-muted);
+    border: 1px solid rgba(43, 39, 35, 0.1);
+  }
+
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: #E7E4DC;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    padding: 7px 4px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(32, 22, 12, 0.08);
+  }
+
+  .step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 13px;
+    background: #EFECE5;
+    margin-bottom: 8px;
+  }
+  .step-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(32, 22, 12, 0.06);
+  }
+  .step-body { font-size: 0.77rem; line-height: 1.38; color: var(--ink); }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .mode-btn {
+    padding: 8px 4px;
+    border-radius: 11px;
+    border: 1px solid rgba(43, 39, 35, 0.12);
+    background: #EFECE5;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  .mode-btn.selected { background: var(--grey-dark); border-color: var(--grey-dark); color: #FFFFFF; }
+
+  .seat-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .seat-row {
+    display: grid;
+    grid-template-columns: 24px 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 11px;
+    background: #EFECE5;
+  }
+  .seat-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.14);
+    justify-self: center;
+  }
+  .seat-row input[type="text"] {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid rgba(43, 39, 35, 0.12);
+    border-radius: 8px;
+    padding: 4px 8px;
+    color: var(--ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .chip-toggle {
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(43, 39, 35, 0.12);
+    background: #FFFFFF;
+    color: var(--ink-muted);
+    font-size: 0.66rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .chip-toggle.on { background: var(--teal-body); border-color: var(--teal-body); color: #FFFFFF; }
+
+  .opt-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .opt-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: #EFECE5;
+    padding: 8px 9px;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  .opt-item.full { grid-column: 1 / -1; }
+  .opt-item input { accent-color: var(--grey-dark); cursor: pointer; }
+  .opt-item select {
+    background: #FFFFFF;
+    border: 1px solid rgba(43, 39, 35, 0.16);
+    border-radius: 7px;
+    padding: 3px 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    background: #EFECE5;
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .stat-val { font-size: 1rem; font-weight: 800; color: var(--ink); }
+  .stat-lbl { font-size: 0.6rem; font-weight: 700; color: var(--ink-muted); margin-top: 2px; }
+
+  .primary-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 13px;
+    background: #2B2723;
+    color: #F5F4EF;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(32, 22, 12, 0.24);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .primary-btn.accent { background: var(--red-dark); box-shadow: 0 6px 16px rgba(186, 74, 73, 0.26); }
+  .primary-btn:active { transform: scale(0.97); }
+
+  .secondary-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(43, 39, 35, 0.14);
+    background: #EFECE5;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+
+  .podium-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+  .podium-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 13px;
+    background: #EFECE5;
+    font-weight: 800;
+    font-size: 0.84rem;
+  }
+  .podium-left { display: flex; align-items: center; gap: 8px; }
+  .podium-mini { width: 22px; height: 26px; display: inline-flex; }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- Launch Splash Screen with Glossy White Acrylic Black-Pip Die -->
+<div id="splashScreen">
+  <img id="splashIcon" class="splash-icon" alt="Wooden Ludo" />
+  <div class="splash-title">Wooden Ludo</div>
+  <div class="splash-bar"></div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Minimalist Top Header -->
+<header class="topbar">
+  <div class="brand">
+    <img id="headerIcon" class="brand-icon" alt="Wooden Ludo Icon" />
+    <div class="brand-text">
+      <span class="brand-title">Wooden Ludo</span>
+      <span class="brand-status">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusPill">Your turn</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="topbar-actions">
+    <button id="installBtn" class="install-pill" aria-label="Install App">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+      </svg>
+      <span id="installBtnLabel">Install App</span>
+    </button>
+    <button id="newGameBtn" class="icon-btn" title="New Game" aria-label="New Game">↻</button>
+    <button id="statsBtn" class="icon-btn" title="Stats" aria-label="Stats">📊</button>
+    <button id="muteBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+    <button id="setupBtn" class="icon-btn" title="Settings" aria-label="Settings">⚙️</button>
+  </div>
+</header>
+
+<!-- 3-Row Stacked Arena -->
+<main class="arena">
+  <div class="dice-bar top">
+    <div id="pod-red" class="dice-pod top left" style="--p-yard:var(--red-yard);--p-dark:var(--red-dark);--p-soft:var(--red-soft)"></div>
+    <div id="pod-teal" class="dice-pod top right" style="--p-yard:var(--teal-yard);--p-dark:var(--teal-dark);--p-soft:var(--teal-soft)"></div>
+  </div>
+
+  <div id="boardFrame" class="board-frame">
+    <div class="board">
+      <svg id="boardSvg" class="board-svg" viewBox="0 0 1500 1500" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="targetsLayer" class="targets-layer"></div>
+      <div id="fxLayer" class="fx-layer"></div>
+      <div id="tokensLayer" class="tokens-layer"></div>
+      <div id="pakkaToast" class="pakka-toast">Pakka! Safe spot</div>
+    </div>
+  </div>
+
+  <div class="dice-bar bottom">
+    <div id="pod-grey" class="dice-pod bottom left" style="--p-yard:var(--grey-yard);--p-dark:var(--grey-dark);--p-soft:var(--grey-soft)"></div>
+    <div id="pod-ochre" class="dice-pod bottom right" style="--p-yard:var(--ochre-yard);--p-dark:var(--ochre-dark);--p-soft:var(--ochre-soft)"></div>
+  </div>
+</main>
+
+<!-- Bottom Legend (4 Solid Theme Dots — ZERO Stars) + Dismissible Install Banner -->
+<footer class="bottom-area">
+  <div id="legendChip" class="legend-chip">
+    <span class="legend-dots">
+      <span class="legend-dot" style="background:var(--red-yard)"></span>
+      <span class="legend-dot" style="background:var(--teal-yard)"></span>
+      <span class="legend-dot" style="background:var(--ochre-yard)"></span>
+      <span class="legend-dot" style="background:var(--grey-yard)"></span>
+    </span>
+    <span>Pakka (Safe): coloured circles · 6 opens peg</span>
+  </div>
+  <div id="installBanner" class="install-banner hidden">
+    <div class="ib-left">
+      <img id="bannerIcon" class="ib-icon" alt="" />
+      <span class="ib-text">Install Wooden Ludo — Play fullscreen offline</span>
+    </div>
+    <div class="ib-actions">
+      <button id="bannerInstallBtn" class="ib-btn">Install</button>
+      <button id="bannerCloseBtn" class="ib-close" aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
+</footer>
+
+<!-- Install App Modal (3 Crisp Tabs) -->
+<div id="installModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="install-hero">
+      <img id="modalAppIcon" alt="Wooden Ludo App Icon" />
+      <div class="install-hero-meta">
+        <h3>Wooden Ludo</h3>
+        <div class="badge-row">
+          <span class="mini-badge">Offline Ready</span>
+          <span class="mini-badge">Full-Screen</span>
+          <span class="mini-badge">No Ads</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="ios">iPhone Safari</button>
+      <button class="tab-btn" data-tab="android">Android Chrome</button>
+      <button class="tab-btn" data-tab="zip">App Package (.zip)</button>
+    </div>
+
+    <div id="tab-ios" class="tab-panel">
+      <div class="step-card">
+        <div class="step-icon">1</div>
+        <div class="step-body">Open this page in <strong>Safari</strong> on your iPhone.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">2</div>
+        <div class="step-body">Tap the <strong>Share</strong> button (square with upward arrow).</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">3</div>
+        <div class="step-body">Scroll down and tap <strong>Add to Home Screen</strong>.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">4</div>
+        <div class="step-body">Keep <strong>Open as Web App</strong> ON and tap <strong>Add</strong>.</div>
+      </div>
+    </div>
+
+    <div id="tab-android" class="tab-panel" style="display:none;">
+      <div id="nativePromptWrap" style="display:none; margin-bottom:10px;">
+        <button id="nativeInstallBtn" class="primary-btn accent">Install App Now</button>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">1</div>
+        <div class="step-body">Open this page in <strong>Chrome</strong> on your Android phone.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">2</div>
+        <div class="step-body">Tap the <strong>⋮ Menu</strong> in the top-right corner.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">3</div>
+        <div class="step-body">Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>
+      </div>
+    </div>
+
+    <div id="tab-zip" class="tab-panel" style="display:none;">
+      <p class="sub" style="margin-bottom:10px;">Download a complete real PWA package containing <strong>index.html</strong>, <strong>manifest.json</strong>, <strong>sw.js</strong>, real PNG icons (192 &amp; 512), and <strong>README.txt</strong>.</p>
+      <button id="downloadZipBtn" class="primary-btn accent">Download wooden-ludo-app.zip</button>
+      <div class="btn-row">
+        <button id="downloadHtmlBtn" class="secondary-btn">Download index.html</button>
+      </div>
+      <p class="sub" style="margin-top:10px; margin-bottom:0; font-size:0.71rem;">Unzip &amp; drag the folder to <strong>app.netlify.com/drop</strong>, GitHub Pages, or Firebase Hosting &rarr; open the HTTPS link on your phone &rarr; tap <strong>Install App</strong>.</p>
+    </div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button id="closeInstallBtn" class="secondary-btn">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stats Modal -->
+<div id="statsModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2>Lifetime Stats</h2>
+    <p class="sub">Saved automatically on this device.</p>
+    <div class="stats-grid">
+      <div class="stat-box"><div id="stMatches" class="stat-val">0</div><div class="stat-lbl">Matches</div></div>
+      <div class="stat-box"><div id="stWins" class="stat-val">0</div><div class="stat-lbl">Wins</div></div>
+      <div class="stat-box"><div id="stCaptures" class="stat-val">0</div><div class="stat-lbl">Captures</div></div>
+      <div class="stat-box"><div id="stSixes" class="stat-val">0</div><div class="stat-lbl">Sixes</div></div>
+    </div>
+    <div class="step-card" style="justify-content:space-between;align-items:center;">
+      <span class="step-body"><strong>Best Finish</strong></span>
+      <span id="stBest" style="font-weight:800;font-size:0.86rem;color:var(--grey-dark);">—</span>
+    </div>
+    <div class="btn-row">
+      <button id="resetStatsBtn" class="secondary-btn">Reset Stats</button>
+      <button id="closeStatsBtn" class="primary-btn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal (NO Quick Start toggle — all 4 pegs strictly start inside yard!) -->
+<div id="setupModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2>Settings &amp; Match</h2>
+    <p class="sub">All 4 pegs start inside their home yards. Only 6 opens a peg.</p>
+
+    <div class="mode-grid">
+      <button class="mode-btn selected" data-mode="bots">Vs Bots</button>
+      <button class="mode-btn" data-mode="2p">2P</button>
+      <button class="mode-btn" data-mode="3p">3P</button>
+      <button class="mode-btn" data-mode="4p">4P</button>
+    </div>
+
+    <div id="seatList" class="seat-list"></div>
+
+    <div class="opt-list">
+      <label class="opt-item full">
+        <span>Die Style</span>
+        <select id="optDieStyle">
+          <option value="acrylic">Glossy White (Black Pips)</option>
+          <option value="rice">Porcelain Rice-Grain</option>
+          <option value="wood">Birchwood</option>
+        </select>
+      </label>
+      <label class="opt-item"><span>3 Sixes Cancel</span><input type="checkbox" id="optThreeSixes" checked /></label>
+      <label class="opt-item"><span>Auto-move Single</span><input type="checkbox" id="optAutoMove" checked /></label>
+      <label class="opt-item full"><span>Sound Effects</span><input type="checkbox" id="optSound" checked /></label>
+    </div>
+
+    <button id="startGameBtn" class="primary-btn accent">Start New Game</button>
+    <div class="btn-row">
+      <button id="menuInstallBtn" class="secondary-btn">Install App</button>
+      <button id="closeSetupBtn" class="secondary-btn">Resume</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory Modal -->
+<div id="victoryModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2 id="victoryTitle">Winner!</h2>
+    <p id="victorySub" class="sub">All 4 wooden pegs reached Home.</p>
+    <div id="podiumList" class="podium-list"></div>
+    <div id="matchStatsLine" style="text-align:center;font-size:0.74rem;font-weight:700;color:var(--ink-muted);margin-bottom:8px;"></div>
+    <div class="btn-row">
+      <button id="continueBtn" class="secondary-btn" style="display:none">Watch Rest</button>
+      <button id="rematchBtn" class="primary-btn accent" style="flex:1">Play Again</button>
+    </div>
+    <div class="btn-row" id="victoryInstallRow">
+      <button id="victoryInstallBtn" class="secondary-btn">Install Wooden Ludo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. STORAGE KEY BUMP & STALE STATE CLEANUP
+     ========================================================= */
+  const STORAGE_KEY = 'wooden_ludo_scandi_v5';
+  const BANNER_DISMISS_KEY = 'wooden_ludo_banner_dismissed_v5';
+  const OLD_KEYS = [
+    'wooden_ludo_scandi_v1',
+    'wooden_ludo_scandi_v2',
+    'wooden_ludo_scandi_v3',
+    'wooden_ludo_scandi_v4',
+    'wooden_ludo_state',
+    'ludo_save'
+  ];
+
+  function purgeOldStorage() {
+    try { OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch (_) {}
+  }
+
+  /* =========================================================
+     2. DYNAMIC CANVAS PNG APP ICON GENERATOR (192 & 512)
+        Features honey-oak tabletop + matte off-white board +
+        Glossy White Acrylic Die with concave black crescent pips
+     ========================================================= */
+  function renderAppIconDataUrl(size = 512) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const s = size / 512;
+
+    const roundRect = (x, y, w, h, rad) => {
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    };
+
+    // Honey-oak wood backdrop
+    roundRect(0, 0, size, size, 108 * s);
+    ctx.save();
+    ctx.clip();
+    const oakGrad = ctx.createLinearGradient(0, 0, size, size);
+    oakGrad.addColorStop(0, '#9B7C5C');
+    oakGrad.addColorStop(0.5, '#8A6C4E');
+    oakGrad.addColorStop(1, '#75583D');
+    ctx.fillStyle = oakGrad;
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle oak plank seams
+    ctx.strokeStyle = 'rgba(42, 28, 16, 0.28)';
+    ctx.lineWidth = 4 * s;
+    [128, 256, 384].forEach(y => {
+      ctx.beginPath();
+      ctx.moveTo(0, y * s);
+      ctx.lineTo(size, y * s);
+      ctx.stroke();
+    });
+
+    // Matte off-white mini board
+    ctx.shadowColor = 'rgba(32, 22, 12, 0.36)';
+    ctx.shadowBlur = 28 * s;
+    ctx.shadowOffsetY = 12 * s;
+    roundRect(56 * s, 56 * s, 400 * s, 400 * s, 44 * s);
+    ctx.fillStyle = '#F5F4EF';
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+
+    // 4 Corner Scandinavian Home Disks
+    [
+      { x: 138, y: 138, col: '#DA6261' },
+      { x: 374, y: 138, col: '#86B6B0' },
+      { x: 374, y: 374, col: '#D7AE74' },
+      { x: 138, y: 374, col: '#95928C' }
+    ].forEach(y => {
+      ctx.beginPath();
+      ctx.arc(y.x * s, y.y * s, 46 * s, 0, Math.PI * 2);
+      ctx.fillStyle = y.col;
+      ctx.fill();
+    });
+
+    // Glossy White Acrylic Rounded Die (center)
+    ctx.shadowColor = 'rgba(22, 26, 32, 0.28)';
+    ctx.shadowBlur = 24 * s;
+    ctx.shadowOffsetY = 14 * s;
+    roundRect(146 * s, 146 * s, 220 * s, 220 * s, 52 * s);
+    const dieGrad = ctx.createRadialGradient(204 * s, 194 * s, 18 * s, 256 * s, 256 * s, 172 * s);
+    dieGrad.addColorStop(0, '#FFFFFF');
+    dieGrad.addColorStop(0.55, '#F2F4F7');
+    dieGrad.addColorStop(1, '#CFD4DC');
+    ctx.fillStyle = dieGrad;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+
+    ctx.lineWidth = 3 * s;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.stroke();
+
+    // 5 Concave Glossy Black Circular Pips with Crescent Studio Highlight
+    const pips = [
+      [204, 204], [308, 204],
+      [256, 256],
+      [204, 308], [308, 308]
+    ];
+    pips.forEach(([px, py]) => {
+      const x = px * s, y = py * s, r = 20 * s;
+      // Outer white rim lip
+      ctx.beginPath();
+      ctx.arc(x, y + 2 * s, r + 2.5 * s, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fill();
+      // Deep concave black dimple
+      const pg = ctx.createRadialGradient(x + 5 * s, y + 6 * s, 2 * s, x, y, r);
+      pg.addColorStop(0, '#2B2E34');
+      pg.addColorStop(0.42, '#0B0C0E');
+      pg.addColorStop(1, '#040405');
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = pg;
+      ctx.fill();
+      // Crisp curved crescent studio specular highlight inside dimple
+      ctx.beginPath();
+      ctx.arc(x - 1.5 * s, y - 1.5 * s, r * 0.66, Math.PI * 1.08, Math.PI * 1.62);
+      ctx.strokeStyle = 'rgba(255,255,255,0.78)';
+      ctx.lineWidth = 3.2 * s;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    });
+
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  let ICON_192 = '';
+  let ICON_512 = '';
+  let deferredPrompt = null;
+
+  function isStandaloneApp() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function setupPWA() {
+    ICON_192 = renderAppIconDataUrl(192);
+    ICON_512 = renderAppIconDataUrl(512);
+
+    document.getElementById('splashIcon').src = ICON_192;
+    document.getElementById('headerIcon').src = ICON_192;
+    document.getElementById('bannerIcon').src = ICON_192;
+    document.getElementById('modalAppIcon').src = ICON_512;
+
+    const fav = document.createElement('link');
+    fav.rel = 'icon';
+    fav.type = 'image/png';
+    fav.href = ICON_192;
+    document.head.appendChild(fav);
+
+    const apple = document.createElement('link');
+    apple.rel = 'apple-touch-icon';
+    apple.href = ICON_512;
+    document.head.appendChild(apple);
+
+    try {
+      const manifest = {
+        name: 'Wooden Ludo',
+        short_name: 'Ludo',
+        start_url: '.',
+        display: 'standalone',
+        orientation: 'portrait',
+        theme_color: '#F5F4EF',
+        background_color: '#8A6C4E',
+        icons: [
+          { src: ICON_192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: ICON_512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const mLink = document.createElement('link');
+      mLink.rel = 'manifest';
+      mLink.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(mLink);
+    } catch (_) {}
+
+    // Safe Service Worker registration only on https or localhost
+    try {
+      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || isLocal)) {
+        const swCode = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r)));});`;
+        const swBlob = new Blob([swCode], { type: 'text/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    } catch (_) {}
+
+    updateInstallUI();
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      updateInstallUI();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      updateInstallUI();
+      document.getElementById('installModal').classList.add('hidden');
+      showToast('Wooden Ludo Installed!');
+    });
+  }
+
+  function updateInstallUI() {
+    const installed = isStandaloneApp();
+    const btn = document.getElementById('installBtn');
+    const lbl = document.getElementById('installBtnLabel');
+    const banner = document.getElementById('installBanner');
+    const nativeWrap = document.getElementById('nativePromptWrap');
+    const victoryRow = document.getElementById('victoryInstallRow');
+
+    if (installed) {
+      btn.classList.add('installed');
+      lbl.textContent = 'Installed';
+      banner.classList.add('hidden');
+      nativeWrap.style.display = 'none';
+      if (victoryRow) victoryRow.style.display = 'none';
+    } else {
+      btn.classList.remove('installed');
+      lbl.textContent = 'Install App';
+      nativeWrap.style.display = deferredPrompt ? 'block' : 'none';
+      const dismissed = localStorage.getItem(BANNER_DISMISS_KEY) === '1';
+      banner.classList.toggle('hidden', dismissed);
+    }
+  }
+
+  function openInstallModal(tab = 'ios') {
+    document.getElementById('installModal').classList.remove('hidden');
+    selectInstallTab(tab);
+  }
+
+  function selectInstallTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => { p.style.display = p.id === `tab-${tab}` ? 'block' : 'none'; });
+  }
+
+  /* =========================================================
+     3. PURE-JS CRC-32 ZIP EXPORTER (wooden-ludo-app.zip)
+     ========================================================= */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function dataUrlToBytes(dataUrl) {
+    const bin = atob(dataUrl.split(',')[1]);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function createZipBlob(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    files.forEach(f => {
+      const nameBytes = enc.encode(f.name);
+      const data = f.bytes;
+      const crc = crc32(data);
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      parts.push(local, data);
+
+      const cd = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+
+      offset += local.length + data.length;
+    });
+
+    const cdSize = central.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...parts, ...central, eocd], { type: 'application/zip' });
+  }
+
+  function buildStandaloneHtmlSource() {
+    const raw = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    return raw.replace(
+      '</head>',
+      `<link rel="manifest" href="./manifest.json">\n<link rel="apple-touch-icon" href="./icon-512.png">\n<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}<\/script>\n</head>`
+    );
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  function exportPWAPackage() {
+    const enc = new TextEncoder();
+    const manifestJson = JSON.stringify({
+      name: 'Wooden Ludo',
+      short_name: 'Ludo',
+      start_url: './index.html',
+      display: 'standalone',
+      orientation: 'portrait',
+      theme_color: '#F5F4EF',
+      background_color: '#8A6C4E',
+      icons: [
+        { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+        { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+      ]
+    }, null, 2);
+
+    const swJs = `const CACHE = 'wooden-ludo-v5';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});`;
+
+    const readme = `Wooden Ludo — Real PWA Package
+================================
+1. Unzip this folder.
+2. Drag the unzipped folder to https://app.netlify.com/drop (or GitHub Pages / Firebase Hosting).
+3. Open the HTTPS link on iPhone (Safari -> Share -> Add to Home Screen) or Android (Chrome -> Install app).
+
+Rules:
+- All 4 pegs of every player start strictly inside their home yards.
+- Only 6 unlocks/opens a peg (1 does not open a peg).
+- 8 solid theme-colored Pakka (safe) circles protect pegs from capture.
+
+Enjoy offline full-screen Wooden Ludo!`;
+
+    const zip = createZipBlob([
+      { name: 'index.html', bytes: enc.encode(buildStandaloneHtmlSource()) },
+      { name: 'manifest.json', bytes: enc.encode(manifestJson) },
+      { name: 'sw.js', bytes: enc.encode(swJs) },
+      { name: 'icon-192.png', bytes: dataUrlToBytes(ICON_192) },
+      { name: 'icon-512.png', bytes: dataUrlToBytes(ICON_512) },
+      { name: 'README.txt', bytes: enc.encode(readme) }
+    ]);
+    downloadBlob(zip, 'wooden-ludo-app.zip');
+    showToast('Downloaded wooden-ludo-app.zip');
+  }
+
+  /* =========================================================
+     4. EXACT 15x15 CLOCKWISE LUDO COORDINATES (col, row)
+     ========================================================= */
+  const TRACK_CR = [
+    [1,6],[2,6],[3,6],[4,6],[5,6],
+    [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
+    [7,0],[8,0],
+    [8,1],[8,2],[8,3],[8,4],[8,5],
+    [9,6],[10,6],[11,6],[12,6],[13,6],[14,6],
+    [14,7],[14,8],
+    [13,8],[12,8],[11,8],[10,8],[9,8],
+    [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
+    [7,14],[6,14],
+    [6,13],[6,12],[6,11],[6,10],[6,9],
+    [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
+    [0,7],[0,6]
+  ];
+
+  // 8 Solid Theme-Colored Pakka (Safe) Circles — ZERO STARS ANYWHERE
+  const SAFE_OWNER = {
+    0:  'red',   8:  'red',
+    13: 'teal',  21: 'teal',
+    26: 'ochre', 34: 'ochre',
+    39: 'grey',  47: 'grey'
+  };
+
+  const TURN_ORDER = ['red', 'teal', 'ochre', 'grey'];
+
+  const TEAMS = {
+    red: {
+      name: 'Coral Red', short: 'Red',
+      yard: '#DA6261', dark: '#BA4A49', body: '#9E3837', bodyHi: '#C85655', bodyShade: '#762625',
+      headHi: '#FBF1E3', head: '#ECD9BF', headShade: '#CFAF87',
+      startIdx: 0,
+      diskCenter: [300, 300],
+      yardSlots: [[2.15, 2.22], [3.85, 2.22], [2.15, 3.80], [3.85, 3.80]],
+      homeStretch: [[1,7],[2,7],[3,7],[4,7],[5,7]],
+      finishSlots: [[6.55, 7.12], [6.55, 7.88], [6.25, 7.50], [6.80, 7.50]],
+      entryArrow: { x: 150, y: 552, dir: 'down' }
+    },
+    teal: {
+      name: 'Sage Teal', short: 'Teal',
+      yard: '#86B6B0', dark: '#659690', body: '#3E726B', bodyHi: '#5A948C', bodyShade: '#284E49',
+      headHi: '#FBF1E3', head: '#ECD9BF', headShade: '#CFAF87',
+      startIdx: 13,
+      diskCenter: [1200, 300],
+      yardSlots: [[11.15, 2.22], [12.85, 2.22], [11.15, 3.80], [12.85, 3.80]],
+      homeStretch: [[7,1],[7,2],[7,3],[7,4],[7,5]],
+      finishSlots: [[7.12, 6.55], [7.88, 6.55], [7.50, 6.25], [7.50, 6.80]],
+      entryArrow: { x: 948, y: 150, dir: 'left' }
+    },
+    ochre: {
+      name: 'Mustard Ochre', short: 'Ochre',
+      yard: '#D7AE74', dark: '#B88F56', body: '#B3864B', bodyHi: '#D4AC72', bodyShade: '#876230',
+      headHi: '#FDF6EC', head: '#F0E0C8', headShade: '#CFAF87',
+      startIdx: 26,
+      diskCenter: [1200, 1200],
+      yardSlots: [[11.15, 11.22], [12.85, 11.22], [11.15, 12.80], [12.85, 12.80]],
+      homeStretch: [[13,7],[12,7],[11,7],[10,7],[9,7]],
+      finishSlots: [[8.45, 7.12], [8.45, 7.88], [8.75, 7.50], [8.20, 7.50]],
+      entryArrow: { x: 1350, y: 948, dir: 'up' }
+    },
+    grey: {
+      name: 'Stone Grey', short: 'You',
+      yard: '#95928C', dark: '#74716C', body: '#53504C', bodyHi: '#74716C', bodyShade: '#383633',
+      headHi: '#FBF1E3', head: '#ECD9BF', headShade: '#CFAF87',
+      startIdx: 39,
+      diskCenter: [300, 1200],
+      yardSlots: [[2.15, 11.22], [3.85, 11.22], [2.15, 12.80], [3.85, 12.80]],
+      homeStretch: [[7,13],[7,12],[7,11],[7,10],[7,9]],
+      finishSlots: [[7.12, 8.45], [7.88, 8.45], [7.50, 8.75], [7.50, 8.20]],
+      entryArrow: { x: 552, y: 1350, dir: 'right' }
+    }
+  };
+
+  /* =========================================================
+     5. MINIMALIST TURNED WOODEN PEG-DOLL PAWN SVG
+     ========================================================= */
+  function pegDollSVG(team, uid = 'p') {
+    const t = TEAMS[team];
+    const id = `${team}-${uid}`;
+    return `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pb-${id}" x1="18%" y1="0%" x2="88%" y2="0%">
+          <stop offset="0%" stop-color="${t.bodyHi}"/>
+          <stop offset="48%" stop-color="${t.body}"/>
+          <stop offset="100%" stop-color="${t.bodyShade}"/>
+        </linearGradient>
+        <radialGradient id="ph-${id}" cx="36%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="${t.headHi}"/>
+          <stop offset="56%" stop-color="${t.head}"/>
+          <stop offset="100%" stop-color="${t.headShade}"/>
+        </radialGradient>
+      </defs>
+      <path d="M20 35 C16.5 47, 13.5 60, 12.5 69 C12.5 74.5, 47.5 74.5, 47.5 69 C46.5 60, 43.5 47, 40 35 Z" fill="url(#pb-${id})"/>
+      <path d="M22.5 39 C20 49, 18.5 59, 18 67" stroke="rgba(255,255,255,0.28)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <ellipse cx="30" cy="35" rx="10.4" ry="3.2" fill="${t.bodyShade}" opacity="0.55"/>
+      <circle cx="30" cy="22" r="14.2" fill="url(#ph-${id})"/>
+      <ellipse cx="25.2" cy="16.2" rx="4.2" ry="2.6" transform="rotate(-26 25.2 16.2)" fill="#FFFFFF" opacity="0.52"/>
+    </svg>`;
+  }
+
+  /* =========================================================
+     6. PROCEDURAL WEB AUDIO ENGINE
+        Distinct crisp glossy acrylic/resin clack for default die
+     ========================================================= */
+  class TabletopAudio {
+    constructor() { this.ctx = null; this.enabled = true; }
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    }
+    acrylicTap(pitch = 1480, gainVal = 0.085, delay = 0) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.62, now + 0.032);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.044);
+    }
+    woodClack(pitch = 420, gainVal = 0.14, delay = 0) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.45, now + 0.055);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.07);
+    }
+    marimba(freq = 523.25, dur = 0.28, gainVal = 0.11, delay = 0) {
+      if (!this.enabled || !this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.03);
+    }
+    diceBounce(style = 'acrylic') {
+      if (style === 'acrylic') {
+        this.acrylicTap(15
